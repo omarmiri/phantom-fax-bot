@@ -36,3 +36,5 @@ PBT, MCP), and anything notable, such as a bug a property test caught. This is r
 
 | 2026-12-02 | Icon for PWA manifest (public/icon-512.png): resized bot-idle.webp to 512×512 PNG with Pillow | Manual task (Haiku) | Icon prepared for task 11 (Offline PWA). 192 KB PNG. |
 
+| 2026-12-02 | Fixed broken Sass syntax in .btn-primary:hover (lighten() ? filter: brightness) | Bug fix (Haiku) | Invalid Sass function made button text disappear on hover/tap on plain CSS. Replaced with @media (hover: hover) and CSS filter. Build succeeds. |
+

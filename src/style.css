@@ -277,9 +277,8 @@ input[type="range"]:focus {
   border-color: var(--ember);
 }
 
-.btn-primary:hover {
-  background: lighten(var(--ember), 10%);
-  box-shadow: 0 0 8px rgba(255, 90, 54, 0.5);
+@media (hover: hover) {
+  .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 0 8px rgba(255, 90, 54, 0.5); }
 }
 
 .btn-primary:active {
