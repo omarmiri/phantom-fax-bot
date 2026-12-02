@@ -1,4 +1,4 @@
-﻿import './style.css';
+import './style.css';
 import './bot/faxbot.css';
 import { createFaxBot, readLevels } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';

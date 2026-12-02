@@ -1,4 +1,4 @@
-﻿// IndexedDB storage for received pages (no library)
+// IndexedDB storage for received pages (no library)
 
 const DB_NAME = 'phantom-fax';
 const DB_VERSION = 1;

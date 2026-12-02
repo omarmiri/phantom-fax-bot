@@ -1,4 +1,4 @@
-﻿import { Demodulator } from '../modem/modem.js';
+import { Demodulator } from '../modem/modem.js';
 import { parseFrame, PageAssembler, WIDTH } from '../core/page.js';
 
 // Returns { push(chunk), level, partial() }. Calls onPage({ pixels, height, pageId }) once per complete page.
