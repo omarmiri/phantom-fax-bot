@@ -12,6 +12,102 @@ import { addPage, listPages, deletePage } from './storage/inbox.js';
 export const bot = createFaxBot(document.getElementById('bot'), { art: import.meta.env.BASE_URL + 'art/' });
 export const say = (t) => { document.getElementById('live').textContent = t; };   // screen-reader announcement
 
+// Render a page canvas (384 wide, each encoded line drawn twice, ink #1a1a1a on paper #f4f1e8)
+function renderPage(page) {
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH;
+  canvas.height = page.height * 2; // Each encoded line drawn twice (standard resolution)
+  
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(WIDTH, page.height * 2);
+  
+  // Draw each encoded line twice with ink and paper colors
+  for (let y = 0; y < page.height * 2; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const on = page.pixels[Math.floor(y / 2) * WIDTH + x];
+      const o = 4 * (y * WIDTH + x);
+      // Ink color: #1a1a1a, Paper color: #f4f1e8
+      img.data[o] = on ? 26 : 244;
+      img.data[o + 1] = on ? 26 : 241;
+      img.data[o + 2] = on ? 26 : 232;
+      img.data[o + 3] = 255;
+    }
+  }
+  
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+
+// Open full-screen page viewer
+function openViewer(page) {
+  // Create overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'page-viewer';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Full size page viewer');
+  
+  // Create content container
+  const content = document.createElement('div');
+  content.className = 'page-viewer-content';
+  
+  // Render the page
+  const canvas = renderPage(page);
+  canvas.className = 'page-viewer-canvas';
+  
+  // Create button container
+  const buttons = document.createElement('div');
+  buttons.className = 'page-viewer-actions';
+  
+  // Save PNG button
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'btn btn-primary';
+  saveBtn.textContent = 'Save PNG';
+  saveBtn.addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `phantom-fax-${page.id || Date.now()}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
+  });
+  
+  // Close button
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'btn btn-secondary';
+  closeBtn.textContent = 'Close';
+  // One close path for button, backdrop and Escape, so the Escape listener never outlives the overlay.
+  const close = () => {
+    document.removeEventListener('keydown', handleEscape);
+    if (overlay.isConnected) overlay.remove();
+  };
+  closeBtn.addEventListener('click', close);
+  
+  buttons.appendChild(saveBtn);
+  buttons.appendChild(closeBtn);
+  
+  content.appendChild(canvas);
+  content.appendChild(buttons);
+  overlay.appendChild(content);
+  
+  // Close on backdrop click
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  
+  // Close on Escape key
+  function handleEscape(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', handleEscape);
+  
+  // Add to DOM
+  document.body.appendChild(overlay);
+  
+  // Move focus to Close button
+  closeBtn.focus();
+}
+
 // Tab switching and pad setup
 document.addEventListener('DOMContentLoaded', () => {
   const tabBtns = document.querySelectorAll('.tab-btn');
@@ -121,10 +217,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Listen button (toggles the mic)
   const listenBtn = document.getElementById('listen');
   let mic = null, raf = 0;
+  let currentPage = null; // Track the page currently being received
   
-  // Save page to inbox and re-render
+  // Save page to inbox, open viewer, and re-render
   const saveToInbox = async (page) => {
+    currentPage = page; // Store current page
     await addPage(page);
+    openViewer(page); // Open viewer with the new page
     renderInbox();
   };
   
@@ -147,29 +246,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('div');
       card.className = 'inbox-card';
       
-      // Create canvas to render the page
-      const canvas = document.createElement('canvas');
-      canvas.width = WIDTH;
-      canvas.height = page.height * 2; // Each encoded line drawn twice (standard resolution)
+      // Use renderPage function
+      const canvas = renderPage(page);
       canvas.className = 'inbox-canvas';
       
-      const ctx = canvas.getContext('2d');
-      const img = ctx.createImageData(WIDTH, page.height * 2);
-      
-      // Draw each encoded line twice with ink and paper colors
-      for (let y = 0; y < page.height * 2; y++) {
-        for (let x = 0; x < WIDTH; x++) {
-          const on = page.pixels[Math.floor(y / 2) * WIDTH + x];
-          const o = 4 * (y * WIDTH + x);
-          // Ink color: #1a1a1a, Paper color: #f4f1e8
-          img.data[o] = on ? 26 : 244;
-          img.data[o + 1] = on ? 26 : 241;
-          img.data[o + 2] = on ? 26 : 232;
-          img.data[o + 3] = 255;
+      // Make canvas tappable to open viewer
+      canvas.style.cursor = 'pointer';
+      canvas.setAttribute('role', 'button');
+      canvas.setAttribute('tabindex', '0');
+      canvas.setAttribute('aria-label', 'View full size page');
+      canvas.addEventListener('click', () => openViewer(page));
+      canvas.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openViewer(page);
         }
-      }
-      
-      ctx.putImageData(img, 0, 0);
+      });
       
       // Format time
       const time = new Date(page.receivedAt).toLocaleString();
@@ -211,6 +303,28 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Render inbox on load
   renderInbox();
+  
+  // Wire up bot paper tap to open viewer
+  setTimeout(() => {
+    const paper = document.querySelector('#bot .fb-paper');
+    if (paper) {
+      paper.style.cursor = 'pointer';
+      paper.setAttribute('role', 'button');
+      paper.setAttribute('tabindex', '0');
+      paper.setAttribute('aria-label', 'View current page');
+      paper.addEventListener('click', () => {
+        if (currentPage) {
+          openViewer(currentPage);
+        }
+      });
+      paper.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && currentPage) {
+          e.preventDefault();
+          openViewer(currentPage);
+        }
+      });
+    }
+  }, 100);
   
   listenBtn.onclick = async () => {
     if (mic) {

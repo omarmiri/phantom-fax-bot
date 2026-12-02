@@ -420,3 +420,77 @@ input[type="range"]:focus {
     border-width: 3px;
   }
 }
+
+/* Page Viewer Overlay */
+.page-viewer {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 15, 12, 0.95);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+  backdrop-filter: blur(4px);
+}
+
+.page-viewer-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: 768px;
+  width: 100%;
+  align-items: center;
+}
+
+.page-viewer-canvas {
+  width: 100%;
+  max-width: 768px;
+  height: auto;
+  background: var(--paper);
+  border: 2px solid var(--phosphor);
+  border-radius: var(--radius);
+  image-rendering: pixelated;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(124, 255, 107, 0.2);
+}
+
+.page-viewer-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.page-viewer-actions .btn {
+  min-width: 140px;
+}
+
+/* Make inbox canvas tappable */
+.inbox-canvas {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.inbox-canvas:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(124, 255, 107, 0.2);
+}
+
+.inbox-canvas:focus {
+  outline: var(--focus-width) solid var(--phosphor);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-viewer {
+    backdrop-filter: none;
+  }
+  
+  .inbox-canvas {
+    transition: none;
+  }
+  
+  .inbox-canvas:hover {
+    transform: none;
+  }
+}
