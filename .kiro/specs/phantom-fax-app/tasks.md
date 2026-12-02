@@ -154,7 +154,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   ```
   - _Requirements: 3.1, 3.2_
 
-- [ ] 6. Draw pad (`src/app/pad.js`): **you write this**, except `toBitmap`
+- [x] 6. Draw pad (`src/app/pad.js`): **you write this**, except `toBitmap`
   - Export `setupPad(canvas, onChange)` returning `{ clear(), stamp(text), toBitmap() }`.
   - Drawing: pointer events (mouse, touch, pen), black 3px round strokes on white. Map pointer coordinates from CSS
     pixels to canvas pixels (the canvas is displayed scaled). Call `onChange()` when a stroke ends.
