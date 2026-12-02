@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Fax bot — design prototype</title>
+<link rel="stylesheet" href="faxbot.css">
+<style>
+  body { margin: 0; background: radial-gradient(ellipse at 50% 30%, #161b14, #0d0f0c 70%); color: #d8e6d4; font: 14px/1.4 ui-monospace, Consolas, monospace; min-height: 100vh; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { color: #7cff6b; letter-spacing: .2em; font-size: 18px; margin: 0 0 4px; }
+  p { color: #8a9a86; margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; justify-content: center; }
+  button { font: inherit; background: #0f130e; color: #d8e6d4; border: 1px solid #3a4436; border-radius: 6px; padding: 8px 12px; min-height: 40px; }
+  button.primary { background: #ff5a36; color: #160500; border-color: #ff5a36; font-weight: bold; }
+  button.go { background: #7cff6b; color: #061004; border-color: #7cff6b; font-weight: bold; }
+  #bot { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>☠ PHANTOM FAX BOT</h1>
+  <p>Design prototype for the main screen character. The transmit demo plays the real modem screech through the bot.</p>
+  <div id="bot"></div>
+  <div class="row">
+    <button class="primary" id="tx">▶ Transmit (real screech)</button>
+    <button class="go" id="rx">◉ Simulate receive</button>
+  </div>
+  <div class="row" id="states"></div>
+</main>
+<script type="module">
+  import { createFaxBot, readLevels } from './faxbot.js';
+  import { modulate } from '../../poc/modem.js';
+  import { encodePage, WIDTH } from '../../poc/page.js';
+
+  const bot = createFaxBot(document.getElementById('bot'));
+  for (const s of ['idle', 'handshake', 'transmitting', 'listening', 'receiving', 'complete', 'error'])
+    document.getElementById('states').append(Object.assign(document.createElement('button'), { textContent: s, onclick: () => { stopAll(); bot.setState(s); bot.setLevel(s === 'idle' ? 0 : 0.6, [0.8, 0.5, 0.9, 0.4]); } }));
+
+  // A demo page: ghost + text, drawn at display resolution (384 x 192).
+  function demoPage() {
+    const c = Object.assign(document.createElement('canvas'), { width: 384, height: 192 }), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 384, 192); g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(40, 130); g.lineTo(40, 60); g.arc(80, 60, 40, Math.PI, 0); g.lineTo(120, 130);
+    for (let x = 120; x > 40; x -= 20) { g.lineTo(x - 10, 118); g.lineTo(x - 20, 130); } g.stroke();
+    g.fillRect(62, 50, 8, 12); g.fillRect(90, 50, 8, 12); g.beginPath(); g.ellipse(80, 88, 9, 12, 0, 0, 7); g.fill();
+    g.font = 'bold 26px Consolas, monospace'; g.textBaseline = 'top'; g.fillText('FAX FROM', 150, 40); g.fillText('BEYOND...', 150, 72);
+    g.font = 'bold 18px Consolas, monospace'; g.fillText('THE LINE IS DEAD.', 8, 150);
+    return g.getImageData(0, 0, 384, 192);
+  }
+
+  let ctx, src, raf, timer;
+  function stopAll() { try { src && src.stop(); } catch {} cancelAnimationFrame(raf); clearInterval(timer); src = null; }
+
+  document.getElementById('tx').onclick = () => {
+    stopAll();
+    ctx = ctx || new AudioContext(); ctx.resume();
+    // Real modem audio for a short page (text only, so the demo is ~20 s).
+    const img = demoPage(), px = new Uint8Array(WIDTH * 96);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < WIDTH; x++) {
+      const a = img.data[4 * ((2 * y) * 384 + x)], b = img.data[4 * ((2 * y + 1) * 384 + x)];
+      px[y * WIDTH + x] = y > 70 && (a < 128 || b < 128) ? 1 : 0;
+    }
+    const frames = encodePage({ width: WIDTH, height: 96, pixels: px });
+    const { samples, timeline } = modulate(frames, { sampleRate: ctx.sampleRate, mode: 'dual', handshake: true });
+    const buf = ctx.createBuffer(1, samples.length, ctx.sampleRate); buf.copyToChannel(samples, 0);
+    src = ctx.createBufferSource(); src.buffer = buf;
+    const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.3;
+    src.connect(an).connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.05; src.start(t0);
+    const fb = new Uint8Array(an.frequencyBinCount), tb = new Float32Array(an.fftSize);
+    bot.setState('handshake');
+    const tick = () => {
+      const s = (ctx.currentTime - t0) * ctx.sampleRate;
+      const { rms, bands } = readLevels(an, ctx.sampleRate, fb, tb);
+      bot.setLevel(rms, bands);
+      if (s >= timeline[0] && bot.state !== 'transmitting') bot.setState('transmitting');
+      if (bot.state === 'transmitting') {
+        const i = timeline.filter((t) => t <= s).length;
+        bot.setLcd(`TX ${i}/${frames.length}`); bot.setFeed((s - timeline[0]) / (samples.length - timeline[0]));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    src.onended = () => { cancelAnimationFrame(raf); bot.setLevel(0); bot.setState('complete', 'SENT ✓'); setTimeout(() => bot.state === 'complete' && bot.setState('idle'), 2500); };
+  };
+
+  document.getElementById('rx').onclick = () => {
+    stopAll();
+    const img = demoPage(), p = bot.paper;
+    bot.setState('listening'); bot.setLevel(0.1); p.hide();
+    let row = 0, frameNo = 0, failed = false;
+    const total = 12, rowsPer = 192 / total;
+    setTimeout(() => {
+      bot.setState('receiving'); p.reset(192);
+      timer = setInterval(() => {
+        bot.setLevel(0.5 + Math.random() * 0.4);
+        frameNo++;
+        if (frameNo === 5 && !failed) { failed = true; bot.frameFailed(); // missing frame: ember streak, healed later
+          p.ctx.fillStyle = 'rgba(255,90,54,.35)'; for (let y = row; y < row + rowsPer; y += 2) p.ctx.fillRect(0, y, 384, 1);
+        } else {
+          p.ctx.putImageData(img, 0, 0, 0, row, 384, rowsPer); bot.frameReceived();
+        }
+        row += rowsPer; p.reveal(row);
+        bot.setLcd(`RX ${Math.min(frameNo, total)}/${total}`);
+        if (row >= 192) {
+          clearInterval(timer);
+          setTimeout(() => { p.ctx.putImageData(img, 0, 0, 0, 4 * rowsPer, 384, rowsPer); bot.frameReceived(); bot.setLcd('ECM: FIXED'); }, 700);
+          setTimeout(() => { bot.setLevel(0); bot.setState('complete'); }, 1500);
+        }
+      }, 650);
+    }, 1800);
+  };
+</script>
+</body>
+</html>

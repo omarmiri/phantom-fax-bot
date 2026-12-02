@@ -1,0 +1,5 @@
+{
+  "name": "phantom-fax", "private": true, "type": "module",
+  "scripts": { "dev": "vite --host", "build": "vite build", "preview": "vite preview --host", "test": "node --test tests/*.test.mjs" },
+  "devDependencies": { "vite": "^6.0.0", "vite-plugin-pwa": "^0.21.0", "@vitejs/plugin-basic-ssl": "^1.2.0" }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Fax — POC</title>
+<style>
+  :root { --void:#0d0f0c; --chassis:#1b1e19; --phosphor:#7cff6b; --dim:#2f6b2a; --paper:#f4f1e8; --ink:#1a1a1a; --ember:#ff5a36; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--void); color:#d8e6d4; font:14px/1.4 ui-monospace, Consolas, monospace; }
+  main { max-width: 820px; margin: 0 auto; padding: 12px; }
+  h1 { color: var(--phosphor); letter-spacing: .2em; font-size: 20px; margin: 4px 0 2px; }
+  .sub { color:#8a9a86; margin:0 0 12px; }
+  .lcd { background:#071006; border:1px solid var(--dim); color:var(--phosphor); padding:8px 10px; text-transform:uppercase; letter-spacing:.08em; min-height:2.4em; }
+  section { background:var(--chassis); border:1px solid #2a2f27; border-radius:8px; padding:12px; margin:12px 0; }
+  h2 { margin:0 0 8px; font-size:13px; color:var(--phosphor); letter-spacing:.15em; }
+  canvas.px { width:100%; image-rendering: pixelated; display:block; background:var(--paper); border-radius:2px; touch-action:none; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  button, select, input[type=text] { font:inherit; background:#0f130e; color:#d8e6d4; border:1px solid #3a4436; border-radius:6px; padding:8px 12px; min-height:40px; }
+  button.primary { background:var(--ember); color:#160500; border-color:var(--ember); font-weight:bold; }
+  button.go { background:var(--phosphor); color:#061004; border-color:var(--phosphor); font-weight:bold; }
+  button:disabled { opacity:.4; }
+  input[type=text] { flex:1; min-width:180px; }
+  label { color:#a9b8a5; }
+  #waterfall { width:100%; height:110px; background:#000; display:block; image-rendering: pixelated; }
+  .meter { height:8px; background:#000; border:1px solid var(--dim); flex:1; min-width:120px; }
+  .meter > div { height:100%; width:0; background:var(--phosphor); }
+  #log { height:150px; overflow:auto; background:#050805; border:1px solid #233021; padding:6px; font-size:12px; white-space:pre-wrap; color:#9fb79a; }
+  .bad { color: var(--ember); }
+  .stat { color:#cfe0ca; }
+</style>
+</head>
+<body>
+<main>
+  <h1>☠ PHANTOM FAX</h1>
+  <p class="sub">POC — fax over sound. No network. Draw, send, and hold the devices close.</p>
+  <p><a href="/design/faxbot/" style="color:#7cff6b;font-weight:bold">👻 Open the fax bot prototype →</a></p>
+  <div class="lcd" id="lcd" aria-live="polite">IDLE</div>
+
+  <section>
+    <h2>SEND</h2>
+    <canvas id="draw" class="px" width="384" height="192" aria-label="Drawing pad"></canvas>
+    <div class="row">
+      <input type="text" id="text" placeholder="Type a message…" value="THE LINE IS DEAD. LONG LIVE THE LINE.">
+      <button id="btnText">Stamp text</button>
+      <button id="btnClear">Clear</button>
+    </div>
+    <div class="row">
+      <label>Mode <select id="mode"><option value="dual">Dual (160 bps)</option><option value="robust">Robust (80 bps)</option><option value="standard">Standard (320 bps, fails over air)</option></select></label>
+      <label>Band <select id="band"><option value="audible">Audible (1.8–5.3 kHz)</option><option value="whisper">Whisper (17–20.5 kHz)</option></select></label>
+      <label>Passes <select id="passes"><option selected>1</option><option>2</option><option>3</option><option value="99">Repeat (ECM)</option></select></label>
+      <label><input type="checkbox" id="handshake" checked> Handshake</label>
+    </div>
+    <div class="row">
+      <button id="btnSend" class="primary">SEND ▶</button>
+      <button id="btnStop" disabled>Stop</button>
+      <button id="btnWav">Download screech .wav</button>
+      <button id="btnTest">Line test (simulated room)</button>
+      <label>SNR <input type="range" id="snr" min="-10" max="40" value="10"> <span id="snrV">10</span> dB</label>
+    </div>
+    <div class="stat" id="estimate"></div>
+  </section>
+
+  <section>
+    <h2>RECEIVE</h2>
+    <div class="row">
+      <button id="btnListen" class="go">LISTEN</button>
+      <label>Decode file <input type="file" id="file" accept="audio/*"></label>
+      <div class="meter"><div id="level"></div></div>
+    </div>
+    <canvas id="waterfall" width="512" height="110"></canvas>
+    <div class="row stat" id="rxstats">frames ok 0 · bad CRC 0 · syncs 0 · preamble fails 0</div>
+    <canvas id="paper" class="px" width="384" height="192" aria-label="Received page"></canvas>
+    <div id="log"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
