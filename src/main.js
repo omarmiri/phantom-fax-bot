@@ -3,7 +3,7 @@ import './bot/faxbot.css';
 import { createFaxBot, readLevels } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';
 import { encodePage, planTransmission } from './core/page.js';
-import { estimateAirtimeSeconds, modulate } from './modem/modem.js';
+import { estimateAirtimeSeconds, modulate, simulateChannel } from './modem/modem.js';
 import { audio, wav, openMic } from './audio/audio.js';
 import { send } from './app/send.js';
 import { makeReceiver } from './app/receive.js';
@@ -154,6 +154,21 @@ document.addEventListener('DOMContentLoaded', () => {
       say(`Microphone unavailable: ${e.message}`);
     }
   };
+  
+  // Line test button (single device simulation)
+  const linetestBtn = document.getElementById('linetest');
+  const snr = document.getElementById('snr');
+  
+  linetestBtn.addEventListener('click', () => {
+    const fs = 48000, plan = planTransmission(encodePage(pad.toBitmap()), 2);
+    const { samples } = modulate(plan, { sampleRate: fs, mode: modeSel.value, handshake: true });
+    const room = simulateChannel(samples, fs, { snrDb: +snr.value, gain: 0.3, echoDelayMs: 6, echoGain: 0.3, clockPpm: 120, leadingSilenceMs: 300 }, Date.now() | 0);
+    const rx = makeReceiver(fs, { bot, say, onPage: saveToInbox });
+    bot.setState('listening');
+    let i = 0; const step = 2400 * 8;                // 8x real time
+    const tick = () => { rx.push(room.subarray(i, i + step)); bot.setLevel(0.5); i += step; if (i < room.length) setTimeout(tick, 50); else rx.push(new Float32Array(fs)); };
+    tick();
+  });
   
   // File input (decode audio file)
   const fileInput = document.getElementById('file');

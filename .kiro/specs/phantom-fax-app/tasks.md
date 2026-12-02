@@ -313,7 +313,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     ```
   - _Requirements: 3.1–3.8, 9.4–9.6_
 
-- [ ] 9. Line test (single device, no mic needed: the judges' 60-second demo)
+- [x] 9. Line test (single device, no mic needed: the judges' 60-second demo)
   ```js
   import { modulate, simulateChannel } from '../modem/modem.js';
   // in the #linetest click handler:

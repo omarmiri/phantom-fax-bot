@@ -91,6 +91,18 @@
         "chatSessionId": "sess_78216e0f-8bf1-4fa4-9ca7-737d8493db39",
         "timestamp": 1796244956377
       }
+    ],
+    "9. Line test (single device, no mic needed: the judges' 60-second demo)": [
+      {
+        "executionId": "2bce6828-c43d-4cde-a1da-eefcfe64a2fc",
+        "chatSessionId": "sess_f06e58b4-c2d7-4db6-8fd5-601e15d98cbd",
+        "timestamp": 1796245949643
+      },
+      {
+        "executionId": "2bce6828-c43d-4cde-a1da-eefcfe64a2fc",
+        "chatSessionId": "sess_f06e58b4-c2d7-4db6-8fd5-601e15d98cbd",
+        "timestamp": 1796246046153
+      }
     ]
   }
 }
