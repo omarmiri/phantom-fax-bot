@@ -351,7 +351,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: `npm run build && npm run preview`, load once, go offline, reload: it still works.
   - _Requirements: 6.1–6.4_
 
-- [ ] 12. Deploy to GitHub Pages (`.github/workflows/pages.yml`)
+- [x] 12. Deploy to GitHub Pages (`.github/workflows/pages.yml`)
   ```yaml
   name: pages
   on: { push: { branches: [main] }, workflow_dispatch: {} }
