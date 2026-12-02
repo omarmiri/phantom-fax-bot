@@ -1,11 +1,12 @@
 import './style.css';
 import './bot/faxbot.css';
-import { createFaxBot } from './bot/faxbot.js';
+import { createFaxBot, readLevels } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';
 import { encodePage, planTransmission } from './core/page.js';
 import { estimateAirtimeSeconds, modulate } from './modem/modem.js';
-import { audio, wav } from './audio/audio.js';
+import { audio, wav, openMic } from './audio/audio.js';
 import { send } from './app/send.js';
+import { makeReceiver } from './app/receive.js';
 
 export const bot = createFaxBot(document.getElementById('bot'), { art: import.meta.env.BASE_URL + 'art/' });
 export const say = (t) => { document.getElementById('live').textContent = t; };   // screen-reader announcement
@@ -115,4 +116,86 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Stamp default text on load
   pad.stamp(textInput.value);
+  
+  // Listen button (toggles the mic)
+  const listenBtn = document.getElementById('listen');
+  let mic = null, raf = 0;
+  
+  // Stub saveToInbox for now (will be implemented in task 10)
+  const saveToInbox = (page) => {
+    console.log('Page received:', page);
+  };
+  
+  listenBtn.onclick = async () => {
+    if (mic) {
+      mic.stop();
+      mic = null;
+      cancelAnimationFrame(raf);
+      bot.setState('idle');
+      listenBtn.textContent = 'LISTEN';
+      return;
+    }
+    try {
+      let rx;
+      mic = await openMic((chunk) => rx.push(chunk));
+      rx = makeReceiver(mic.sampleRate, { bot, say, onPage: saveToInbox });
+      bot.setState('listening');
+      say('Listening');
+      listenBtn.textContent = 'STOP LISTENING';
+      const fb = new Uint8Array(1024), tb = new Float32Array(2048);
+      const loop = () => {
+        bot.setLevel(readLevels(mic.analyser, mic.sampleRate, fb, tb).rms);
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) {
+      mic = null;
+      bot.setState('error', 'NO MIC');
+      say(`Microphone unavailable: ${e.message}`);
+    }
+  };
+  
+  // File input (decode audio file)
+  const fileInput = document.getElementById('file');
+  fileInput.addEventListener('change', async () => {
+    if (!fileInput.files || fileInput.files.length === 0) return;
+    const file = fileInput.files[0];
+    
+    try {
+      const buf = await audio().decodeAudioData(await file.arrayBuffer());
+      const samples = buf.getChannelData(0);
+      const rx = makeReceiver(buf.sampleRate, { bot, say, onPage: saveToInbox });
+      
+      bot.setState('listening');
+      say('Decoding file');
+      
+      // Feed in chunks of 2400 samples, with setTimeout between batches
+      const chunkSize = 2400;
+      let i = 0;
+      
+      const processBatch = () => {
+        // Process 20 chunks at a time
+        for (let batch = 0; batch < 20 && i < samples.length; batch++) {
+          const end = Math.min(i + chunkSize, samples.length);
+          rx.push(samples.subarray(i, end));
+          i = end;
+        }
+        
+        if (i < samples.length) {
+          setTimeout(processBatch, 0);
+        } else {
+          // Push 1 second of silence to flush
+          rx.push(new Float32Array(buf.sampleRate));
+        }
+      };
+      
+      processBatch();
+    } catch (e) {
+      bot.setState('error', 'BAD FILE');
+      say(`Failed to decode audio: ${e.message}`);
+    }
+    
+    // Clear the input so the same file can be selected again
+    fileInput.value = '';
+  });
 });

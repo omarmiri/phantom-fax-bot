@@ -79,6 +79,18 @@
         "chatSessionId": "sess_13ac350a-65e3-4a89-8275-a40ee14deb2b",
         "timestamp": 1796244075045
       }
+    ],
+    "8. Receive: decode and print onto the bot's paper (`src/app/receive.js`)": [
+      {
+        "executionId": "c351bdd4-83e4-460e-ab19-853e9cf5960b",
+        "chatSessionId": "sess_78216e0f-8bf1-4fa4-9ca7-737d8493db39",
+        "timestamp": 1796244795201
+      },
+      {
+        "executionId": "c351bdd4-83e4-460e-ab19-853e9cf5960b",
+        "chatSessionId": "sess_78216e0f-8bf1-4fa4-9ca7-737d8493db39",
+        "timestamp": 1796244956377
+      }
     ]
   }
 }

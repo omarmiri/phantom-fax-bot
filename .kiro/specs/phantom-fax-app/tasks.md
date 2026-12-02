@@ -226,7 +226,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: press SEND with the volume up; the bot screams with its mouth jabbering and the bars moving; the LCD counts `TX i/n`.
   - _Requirements: 2.1–2.7, 9.2–9.3_
 
-- [ ] 8. Receive: decode and print onto the bot's paper (`src/app/receive.js`)
+- [x] 8. Receive: decode and print onto the bot's paper (`src/app/receive.js`)
   ```js
   import { Demodulator } from '../modem/modem.js';
   import { parseFrame, PageAssembler, WIDTH } from '../core/page.js';
