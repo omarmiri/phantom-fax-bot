@@ -35,15 +35,15 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - _Requirements: 6.1_
 
 - [x] 2. Copy the proven modules (verbatim)
-  - `poc/modem.js` → `src/modem/modem.js` (no changes)
-  - `poc/page.js` → `src/core/page.js`; change only its import line to `import { crc16 } from '../modem/modem.js';`
-  - `poc/capture-worklet.js` → `public/capture-worklet.js` (no changes; it must stay a separate file served as-is)
-  - `design/faxbot/faxbot.js` and `faxbot.css` → `src/bot/` (no changes)
-  - `design/faxbot/art/body-idle.webp`, `body-listen.webp`, `body-transmit.webp`, `shadow.webp` → `public/art/`
-  - `poc/loopback.test.mjs` → `tests/loopback.test.mjs`; change only its two imports to `../src/modem/modem.js` and `../src/core/page.js` (it exits non-zero on failure, which `node --test` reports).
-  - Do NOT copy `poc/app.js`, `poc/serve.mjs`, or anything that calls `fetch('diag')` or `fetch('upload…')`: the app makes **zero network requests**.
+  - `poc/modem.js` â†’ `src/modem/modem.js` (no changes)
+  - `poc/page.js` â†’ `src/core/page.js`; change only its import line to `import { crc16 } from '../modem/modem.js';`
+  - `poc/capture-worklet.js` â†’ `public/capture-worklet.js` (no changes; it must stay a separate file served as-is)
+  - `design/faxbot/faxbot.js` and `faxbot.css` â†’ `src/bot/` (no changes)
+  - `design/faxbot/art/body-idle.webp`, `body-listen.webp`, `body-transmit.webp`, `shadow.webp` â†’ `public/art/`
+  - `poc/loopback.test.mjs` â†’ `tests/loopback.test.mjs`; change only its two imports to `../src/modem/modem.js` and `../src/core/page.js` (it exits non-zero on failure, which `node --test` reports).
+  - Do NOT copy `poc/app.js`, `poc/serve.mjs`, or anything that calls `fetch('diag')` or `fetch('uploadâ€¦')`: the app makes **zero network requests**.
   - Check: `npm test 2>&1 | tail -5` passes (29 checks).
-  - _Requirements: acoustic-modem 1–4, fax-codec 3–4_
+  - _Requirements: acoustic-modem 1â€“4, fax-codec 3â€“4_
 
 - [x] 2b. Agent hooks (create them in Kiro's **Agent Hooks** panel, so they are saved under `.kiro/hooks/`)
   - **Test guard.** Trigger: a file saved matching `src/**/*.js` or `tests/**/*.mjs`. Action: run `npm test 2>&1 | tail -15`
@@ -57,48 +57,48 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
 - [x] 2c. Property-based tests (`npm i -D fast-check --silent`, `tests/props.test.mjs`): **you write these**
   - One `node:test` test per property, using fast-check (`fc.assert(fc.property(...), { seed: 42 })`). Keep sizes small so
     the suite stays fast. Import from `../src/core/page.js` and `../src/modem/modem.js`.
-  - **P1. Page round trip, any order.** For any bitmap 384 wide and 1–40 lines high with random 0/1 pixels:
-    `encodePage(bitmap, 7)` → `parseFrame` on each frame → `PageAssembler.add` in a shuffled order **with some frames
-    repeated** → `asm.complete` is true and `asm.pixels` equals the input pixels. *(fax-codec Req 4)*
+  - **P1. Page round trip, any order.** For any bitmap 384 wide and 1â€“40 lines high with random 0/1 pixels:
+    `encodePage(bitmap, 7)` â†’ `parseFrame` on each frame â†’ `PageAssembler.add` in a shuffled order **with some frames
+    repeated** â†’ `asm.complete` is true and `asm.pixels` equals the input pixels. *(fax-codec Req 4)*
   - **P2. CRC catches corruption.** For any such bitmap, flipping any single bit of any frame makes `parseFrame` return `null`. *(fax-codec Req 3)*
   - **P3. Frames fit a burst.** Every frame from `encodePage` is at most 255 bytes, and the parsed `seq` values run 1..total with no gaps.
-  - **P4. Modem clean loopback.** For any 1–255 random bytes, mode `dual` or `robust`, and chunk size 128–8192:
-    `modulate([bytes], { sampleRate: 48000, mode, handshake: false })` → push `samples` into a new `Demodulator(48000)`
-    in chunks of that size, then push 1 s of silence → exactly one event, whose `bytes` equal the input. Use `numRuns: 25`
+  - **P4. Modem clean loopback.** For any 1â€“255 random bytes, mode `dual` or `robust`, and chunk size 128â€“8192:
+    `modulate([bytes], { sampleRate: 48000, mode, handshake: false })` â†’ push `samples` into a new `Demodulator(48000)`
+    in chunks of that size, then push 1 s of silence â†’ exactly one event, whose `bytes` equal the input. Use `numRuns: 25`
     (it is slow). *(acoustic-modem Req 2)*
-  - **P5. Airtime is exact.** For any list of 1–10 burst lengths (1–255) and either mode, `Math.round(estimateAirtimeSeconds(lengths, opts) * 48000)`
+  - **P5. Airtime is exact.** For any list of 1â€“10 burst lengths (1â€“255) and either mode, `Math.round(estimateAirtimeSeconds(lengths, opts) * 48000)`
     equals `modulate(bursts of those lengths, opts).samples.length`.
   - These properties hold on the current code. If one fails, shrink to the counterexample and decide whether the test or
     the code is wrong. **Do not change `src/modem` or `src/core` to make a test pass** without logging why in `docs/KIRO_LOG.md`.
-  - _Requirements: fax-codec 3–4, acoustic-modem 1–2_
+  - _Requirements: fax-codec 3â€“4, acoustic-modem 1â€“2_
 
 - [x] 3. Page layout (`index.html` + `src/style.css`): **you write this**
   - One screen, mobile first, max-width 480px, centred. Use the tokens in `design-language.md`: background `#0d0f0c`,
     phosphor `#7cff6b`, ember `#ff5a36`, paper `#f4f1e8`, a monospace face. Dark, haunted, readable.
-  - Layout top to bottom: title `☠ PHANTOM FAX`, the bot (`#bot`), a visually hidden `aria-live="polite"` region (`#live`),
+  - Layout top to bottom: title `â˜  PHANTOM FAX`, the bot (`#bot`), a visually hidden `aria-live="polite"` region (`#live`),
     a tab bar (SEND / RECEIVE / INBOX), then one visible section per tab.
   - Later tasks rely on **these ids exactly**:
 
     | Section | Element | id | Notes |
     |---|---|---|---|
-    | — | bot container | `bot` | |
-    | — | live region | `live` | visually hidden, not `display:none` |
+    | â€” | bot container | `bot` | |
+    | â€” | live region | `live` | visually hidden, not `display:none` |
     | SEND (`tab-send`) | drawing canvas | `pad` | `width="384" height="192"`, shown 100% wide, `image-rendering: pixelated`, `touch-action: none` |
     | | text input | `text` | default `THE LINE IS DEAD. LONG LIVE THE LINE.` |
     | | buttons | `stamp`, `clear` | |
-    | | mode select | `mode` | options `dual` (Dual · 160 bps, default) and `robust` (Robust · 80 bps) only |
+    | | mode select | `mode` | options `dual` (Dual Â· 160 bps, default) and `robust` (Robust Â· 80 bps) only |
     | | passes select | `passes` | `1`, `2` (default), `0` = Repeat |
     | | buttons | `send` (big, ember), `stop` (hidden until sending), `wav` | |
     | | airtime text | `estimate` | |
     | RECEIVE (`tab-receive`) | buttons | `listen` (big, phosphor), `linetest` | |
     | | file input | `file` | `accept="audio/*"` |
-    | | SNR slider | `snr` | 0–30, default 12 |
+    | | SNR slider | `snr` | 0â€“30, default 12 |
     | INBOX (`tab-inbox`) | list | `inbox` | |
   - The page loads `src/main.js` with `<script type="module" src="/src/main.js">`.
   - Tabs: a button per tab; clicking shows `#tab-<name>` and hides the others; the active tab button is highlighted.
   - Buttons at least 44px tall. Visible focus outlines. Respect `prefers-reduced-motion`.
   - Check: `npm run dev`; in a phone-width window everything fits without horizontal scroll and the tabs switch.
-  - _Requirements: 7.1–7.5_
+  - _Requirements: 7.1â€“7.5_
 
 - [x] 4. Mount the bot (`src/main.js`)
   ```js
@@ -158,7 +158,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Export `setupPad(canvas, onChange)` returning `{ clear(), stamp(text), toBitmap() }`.
   - Drawing: pointer events (mouse, touch, pen), black 3px round strokes on white. Map pointer coordinates from CSS
     pixels to canvas pixels (the canvas is displayed scaled). Call `onChange()` when a stroke ends.
-  - `clear()` fills white. `stamp(text)` clears the bottom band (y ≥ 148) and writes the text there in bold 20px
+  - `clear()` fills white. `stamp(text)` clears the bottom band (y â‰¥ 148) and writes the text there in bold 20px
     monospace, word-wrapped to 368px, 22px line height, starting at x=8, y=150.
   - `toBitmap()` **must be exactly this** (`g` is the canvas 2D context; `WIDTH` comes from `../core/page.js`):
     ```js
@@ -172,9 +172,9 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     ```
   - In `main.js`: wire `#clear` and `#stamp`, stamp the default text on load, and after every change show the airtime in `#estimate`:
     `estimateAirtimeSeconds(encodePage(pad.toBitmap(), 1).map((f) => f.length), { sampleRate: 48000, mode: modeSel.value, handshake: false })`
-    → e.g. `14 frames · ≈ 21 s of screaming per pass`. Also update it when `#mode` changes.
+    â†’ e.g. `14 frames Â· â‰ˆ 21 s of screaming per pass`. Also update it when `#mode` changes.
   - Check: draw with a finger on a phone; the estimate changes as you draw.
-  - _Requirements: 1.1–1.3_
+  - _Requirements: 1.1â€“1.3_
 
 - [x] 7. Send: the screech, driving the bot (`src/app/send.js`)
   ```js
@@ -183,7 +183,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   import { readLevels } from '../bot/faxbot.js';
   import { audio } from '../audio/audio.js';
 
-  // passes: 1, 2 … or 0 = repeat until stopped (loops the data, handshake plays once)
+  // passes: 1, 2 â€¦ or 0 = repeat until stopped (loops the data, handshake plays once)
   export function send({ bitmap, mode, passes, bot, say, onDone }) {
     const a = audio(), frames = encodePage(bitmap), repeat = passes === 0;
     const plan = planTransmission(frames, repeat ? 1 : passes);
@@ -212,19 +212,19 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     };
     tick();
     src.onended = () => {
-      cancelAnimationFrame(raf); bot.setLevel(0); bot.setState('complete', 'SENT ✓'); say('Page sent');
+      cancelAnimationFrame(raf); bot.setLevel(0); bot.setState('complete', 'SENT âœ“'); say('Page sent');
       setTimeout(() => bot.state === 'complete' && bot.setState('idle'), 2500);
       onDone?.();
     };
     return { stop: () => src.stop() };
   }
   ```
-  - In `main.js`: `#send` click → `tx = send({ bitmap: pad.toBitmap(), mode: modeSel.value, passes: +passesSel.value, bot, say, onDone })`;
-    hide `#send`, show `#stop`; `#stop` → `tx.stop()`; `onDone` swaps the buttons back.
-  - `#wav` → `modulate(planTransmission(encodePage(pad.toBitmap()), 2), { sampleRate: 48000, mode, handshake: true })`, then
+  - In `main.js`: `#send` click â†’ `tx = send({ bitmap: pad.toBitmap(), mode: modeSel.value, passes: +passesSel.value, bot, say, onDone })`;
+    hide `#send`, show `#stop`; `#stop` â†’ `tx.stop()`; `onDone` swaps the buttons back.
+  - `#wav` â†’ `modulate(planTransmission(encodePage(pad.toBitmap()), 2), { sampleRate: 48000, mode, handshake: true })`, then
     download `wav(samples, 48000)` as `phantom-fax.wav` (object URL + `<a download>`).
   - Check: press SEND with the volume up; the bot screams with its mouth jabbering and the bars moving; the LCD counts `TX i/n`.
-  - _Requirements: 2.1–2.7, 9.2–9.3_
+  - _Requirements: 2.1â€“2.7, 9.2â€“9.3_
 
 - [x] 8. Receive: decode and print onto the bot's paper (`src/app/receive.js`)
   ```js
@@ -287,9 +287,9 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     };
     ```
   - `#file` decodes a recording: `const buf = await audio().decodeAudioData(await file.arrayBuffer())`, then feed
-    `buf.getChannelData(0)` to a new `makeReceiver(buf.sampleRate, …)` in 2400-sample chunks with `setTimeout(…, 0)` between
+    `buf.getChannelData(0)` to a new `makeReceiver(buf.sampleRate, â€¦)` in 2400-sample chunks with `setTimeout(â€¦, 0)` between
     batches of 20 chunks (keeps the UI alive), then push 1 s of silence to flush.
-  - Check: laptop tab A on SEND, phone (or a second tab) on RECEIVE → LISTEN. The page prints out of the bot's mouth.
+  - Check: laptop tab A on SEND, phone (or a second tab) on RECEIVE â†’ LISTEN. The page prints out of the bot's mouth.
   - Also add `tests/receive.test.mjs` (no DOM needed; a stub bot). It must pass before you try real devices:
     ```js
     import { test } from 'node:test'; import assert from 'node:assert';
@@ -311,7 +311,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
       assert.ok(calls.includes('receiving') && calls.includes('complete'));
     });
     ```
-  - _Requirements: 3.1–3.8, 9.4–9.6_
+  - _Requirements: 3.1â€“3.8, 9.4â€“9.6_
 
 - [x] 9. Line test (single device, no mic needed: the judges' 60-second demo)
   ```js
@@ -327,17 +327,17 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   tick();
   ```
   - Check: at SNR 12 the page completes; at SNR 0 some lines stay as ember streaks.
-  - _Requirements: 4.1–4.4_
+  - _Requirements: 4.1â€“4.4_
 
 - [x] 10. Inbox (`src/storage/inbox.js` + rendering in `main.js`): **you write this**
   - IndexedDB, no library. Database `phantom-fax`, version 1, object store `pages` (`keyPath: 'id'`, `autoIncrement`).
   - Export `addPage(page)` (stores `{ pixels, height, pageId, receivedAt: Date.now() }`), `listPages()`, `deletePage(id)`; all return promises.
   - `saveToInbox(page)` in `main.js` = `addPage(page)`, then re-render `#inbox`.
   - Render newest first. Each card: the page drawn on a canvas (384 wide, every encoded line drawn twice, ink `#1a1a1a`
-    on paper `#f4f1e8`), the received time, **Download PNG** (`canvas.toBlob` → `<a download="phantom-fax-<id>.png">`) and **Delete**.
+    on paper `#f4f1e8`), the received time, **Download PNG** (`canvas.toBlob` â†’ `<a download="phantom-fax-<id>.png">`) and **Delete**.
   - Empty state: "No ghosts yet. Go to RECEIVE and press LISTEN."
   - Check: run the Line test twice; two pages appear; reload; they are still there; Delete removes one.
-  - _Requirements: 5.1–5.3_
+  - _Requirements: 5.1â€“5.3_
 
 - [x] 10c. Save a partly received page to the inbox (manual button, PARTIAL label)
 
@@ -353,7 +353,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     ```
   - Make `public/icon-512.png` from `design/faxbot/art/bot-idle.webp` (resize to 512).
   - Check: `npm run build && npm run preview`, load once, go offline, reload: it still works.
-  - _Requirements: 6.1–6.4_
+  - _Requirements: 6.1â€“6.4_
 
 - [x] 12. Deploy to GitHub Pages (`.github/workflows/pages.yml`)
   ```yaml
@@ -373,26 +373,26 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
           with: { path: dist }
         - uses: actions/deploy-pages@v4
   ```
-  - In the repo settings: Pages → Source: GitHub Actions. Check the live URL on a phone (HTTPS, so the mic works).
+  - In the repo settings: Pages â†’ Source: GitHub Actions. Check the live URL on a phone (HTTPS, so the mic works).
   - _Requirements: 6.1, 8.1_
 
-- [ ] 13. Judge-ready README: **you write this**
+- [x] 13. Judge-ready README: **you write this**
   - Pitch (one paragraph: fax over sound, no network, a haunted fax bot), the live URL, the video link.
-  - **60-second test** on one device: open the URL → RECEIVE → Line test → a page prints and lands in the Inbox.
-  - **Two-device test**: laptop on SEND, phone on RECEIVE → LISTEN (Safari on iPhone, volume up, about 30 cm apart).
-  - How it works: the pipeline from `steering/contracts.md` and the modem numbers (MFSK, 4 bands × 16 tones, 50 ms
+  - **60-second test** on one device: open the URL â†’ RECEIVE â†’ Line test â†’ a page prints and lands in the Inbox.
+  - **Two-device test**: laptop on SEND, phone on RECEIVE â†’ LISTEN (Safari on iPhone, volume up, about 30 cm apart).
+  - How it works: the pipeline from `steering/contracts.md` and the modem numbers (MFSK, 4 bands Ã— 16 tones, 50 ms
     symbols, chirp sync, CRC-16, ECM repeats, dual 160 bps / robust 80 bps, 17/17 frames over the air).
   - **Prior work (required disclosure):** the modem, page codec and mic capture were prototyped during the hackathon
     in `poc/` before this Kiro build; the bot art was generated with muse.ai. Say which parts Kiro built.
   - **How Kiro was used:** specs, steering, the hooks from task 2b, the property tests from task 2c (and anything they
     caught), drawn from `docs/KIRO_LOG.md`. Screenshots from `docs/media/`.
   - Confirm the MIT `LICENSE` shows in the GitHub About section.
-  - _Requirements: 8.1–8.3_
+  - _Requirements: 8.1â€“8.3_
 
 - [ ]* 14. MCP smoke test (optional): with a browser MCP (for example Playwright), open the deployed URL, go to RECEIVE,
   press Line test, wait for `PAGE OK` in the bot's status strip, and save a screenshot to `docs/media/`. Log it in `docs/KIRO_LOG.md`.
 
 - [ ]* 15. Stretch: T.4 Modified Huffman instead of nibble RLE (see the fax-codec spec). Only if everything above is done.
-- [ ]* 16. Stretch: Whisper mode (17–20.5 kHz). Parked: works at 5/7 frames, some frames fail systematically.
+- [ ]* 16. Stretch: Whisper mode (17â€“20.5 kHz). Parked: works at 5/7 frames, some frames fail systematically.
 
 
