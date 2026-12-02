@@ -35,7 +35,10 @@
 .fb-paper { position: absolute; left: 35%; width: 30%; top: 70.4%; height: 0; overflow: hidden; z-index: 2;
   background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 24px rgba(124,255,107,.12);
   transition: height .25s linear; border-radius: 0 0 2px 2px; }
-.fb-paper canvas { display: block; width: 100%; image-rendering: pixelated; }
+/* Paper feeds out like a real fax: each new line appears AT the mouth and pushes earlier lines down.
+   The canvas is pinned to the bottom of the growing strip and turned 180 degrees, so the page top leads
+   the way out (it hangs upside down, as a real one would; the full-size viewer shows it upright). */
+.fb-paper canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; image-rendering: pixelated; transform: rotate(180deg); }
 .fb-paper::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(0,0,0,.06), transparent 12%, transparent 88%, rgba(0,0,0,.06)); }
 .fb[data-state="complete"] .fb-paper { animation: fb-tear .6s ease-in forwards; }
