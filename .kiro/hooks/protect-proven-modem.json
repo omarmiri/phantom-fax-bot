@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Protect proven modem",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "node scripts/guard-proven.mjs"
+      },
+      "description": "Blocks any agent edit to src/modem/modem.js or src/core/page.js. Both are proven over the air (17/17 frames); a bug must be shown with a failing test instead.",
+      "enabled": true
+    }
+  ]
+}

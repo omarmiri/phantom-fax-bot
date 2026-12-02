@@ -34,7 +34,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: `npm install --silent && npm run build 2>&1 | tail -20` succeeds.
   - _Requirements: 6.1_
 
-- [ ] 2. Copy the proven modules (verbatim)
+- [x] 2. Copy the proven modules (verbatim)
   - `poc/modem.js` → `src/modem/modem.js` (no changes)
   - `poc/page.js` → `src/core/page.js`; change only its import line to `import { crc16 } from '../modem/modem.js';`
   - `poc/capture-worklet.js` → `public/capture-worklet.js` (no changes; it must stay a separate file served as-is)

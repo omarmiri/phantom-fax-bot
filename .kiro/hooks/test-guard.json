@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test guard",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npm test --silent"
+      },
+      "description": "Runs the test suite whenever modem, codec, app or test code is saved.",
+      "matcher": "(src|tests)[\\\\/].*\\.m?js$",
+      "enabled": true
+    }
+  ]
+}

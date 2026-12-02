@@ -1,0 +1,62 @@
+/* Phantom Fax bot: the haunted fax machine character. Pairs with faxbot.js and the layers in art/. */
+.fb {
+  --phosphor: #7cff6b; --dim: #2f6b2a; --paper: #f4f1e8; --ember: #ff5a36; --wave-speed: 1.6s;
+  position: relative; width: 100%; max-width: 440px; margin: 0 auto; padding-top: 10%; /* room for the incoming arcs */
+  user-select: none; -webkit-user-select: none;
+}
+.fb-stage { position: relative; aspect-ratio: 1; margin-bottom: 6%; /* room for paper hanging below */ }
+.fb-shadow { position: absolute; left: 0; top: 85.1%; width: 100%; animation: fb-shadow 3.2s ease-in-out infinite; transform-origin: 50% 40%; }
+@keyframes fb-shadow { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.88); opacity: .6; } }
+.fb-float { position: absolute; inset: 0; animation: fb-bob 3.2s ease-in-out infinite; }
+@keyframes fb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
+.fb-act { position: absolute; inset: 0; transform-origin: 50% 85%; }
+
+/* Body poses: one visible at a time; the jaw layer is the idle mouth laid over the screaming one. */
+.fb-body { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+.fb[data-body="idle"] .fb-idle:not(.fb-jaw), .fb[data-body="listen"] .fb-listen, .fb[data-body="transmit"] .fb-transmit { display: block; }
+.fb[data-body="transmit"] .fb-jaw { display: block;
+  -webkit-mask-image: radial-gradient(ellipse 15% 13% at 50.3% 67.2%, #000 62%, transparent 100%);
+          mask-image: radial-gradient(ellipse 15% 13% at 50.3% 67.2%, #000 62%, transparent 100%); }
+/* While screaming, the whole machine swells a little with the mouth. */
+.fb[data-body="transmit"] .fb-act { transform: scale(calc(1 + var(--open, 0) * .035)); }
+.fb[data-state="error"] .fb-body, .fb-fail .fb-body { filter: hue-rotate(-115deg) saturate(1.6); }
+
+.fb-ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* Incoming signal arcs converge on the dish while listening. */
+.fb-wave { opacity: 0; fill: none; stroke: var(--phosphor); stroke-width: 16; stroke-linecap: round; transform-box: view-box; transform-origin: 815px 70px; }
+.fb[data-state="listening"] .fb-in, .fb[data-state="receiving"] .fb-in { animation: fb-in var(--wave-speed) ease-in infinite; }
+.fb-in:nth-child(2) { animation-delay: calc(var(--wave-speed) / -3) !important; }
+.fb-in:nth-child(3) { animation-delay: calc(var(--wave-speed) * -2 / 3) !important; }
+@keyframes fb-in { 0% { transform: translateY(-160px) scale(1.6); opacity: 0; } 40% { opacity: var(--wave-alpha, .8); } 100% { transform: translateY(0) scale(.5); opacity: 0; } }
+#fb-tip { transition: opacity .08s; }
+
+/* Paper: comes out of the slit mouth of the listening pose and grows as lines are printed. */
+.fb-paper { position: absolute; left: 35%; width: 30%; top: 70.4%; height: 0; overflow: hidden; z-index: 2;
+  background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 24px rgba(124,255,107,.12);
+  transition: height .25s linear; border-radius: 0 0 2px 2px; }
+.fb-paper canvas { display: block; width: 100%; image-rendering: pixelated; }
+.fb-paper::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.06), transparent 12%, transparent 88%, rgba(0,0,0,.06)); }
+.fb[data-state="complete"] .fb-paper { animation: fb-tear .6s ease-in forwards; }
+@keyframes fb-tear { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-2px) rotate(-1deg); } 100% { transform: translateY(10px) rotate(1.5deg); } }
+
+/* Status strip under the bot (the art's LCD holds the eyes, so the text lives here). */
+.fb-lcd { position: relative; margin: 0 auto; width: 62%; text-align: center; padding: 6px 10px 8px; overflow: hidden;
+  background: #071006; border: 1px solid var(--dim); border-radius: 6px; color: var(--phosphor);
+  font: 600 13px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .14em; text-shadow: 0 0 6px rgba(124,255,107,.6); }
+.fb-lcd i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--ember); transition: width .2s linear; }
+
+/* Pose changes and moments. */
+.fb-pop { animation: fb-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fb-pop { 0% { transform: scale(1.04, .94); } 60% { transform: scale(.98, 1.03); } 100% { transform: scale(1); } }
+.fb-hop { animation: fb-hop .5s ease-out; }
+@keyframes fb-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6%); } }
+.fb-shake { animation: fb-shake .3s linear; }
+@keyframes fb-shake { 25% { transform: translateX(-1.5%); } 75% { transform: translateX(1.5%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-float, .fb-shadow, .fb-wave, .fb[data-state="complete"] .fb-paper, .fb-pop, .fb-hop, .fb-shake { animation: none !important; }
+  .fb-in { opacity: .5; }
+  .fb-paper { transition: none; }
+}
