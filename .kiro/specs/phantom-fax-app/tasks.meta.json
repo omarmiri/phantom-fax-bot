@@ -67,6 +67,18 @@
         "chatSessionId": "sess_c1bfcdf7-8461-4af4-92f9-c167a7f53fda",
         "timestamp": 1796243887551
       }
+    ],
+    "7. Send: the screech, driving the bot (`src/app/send.js`)": [
+      {
+        "executionId": "0365f68c-9c77-4063-814c-fc727b30a4a4",
+        "chatSessionId": "sess_13ac350a-65e3-4a89-8275-a40ee14deb2b",
+        "timestamp": 1796243969716
+      },
+      {
+        "executionId": "0365f68c-9c77-4063-814c-fc727b30a4a4",
+        "chatSessionId": "sess_13ac350a-65e3-4a89-8275-a40ee14deb2b",
+        "timestamp": 1796244075045
+      }
     ]
   }
 }

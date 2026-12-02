@@ -1,9 +1,11 @@
-﻿import './style.css';
+import './style.css';
 import './bot/faxbot.css';
 import { createFaxBot } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';
-import { encodePage } from './core/page.js';
-import { estimateAirtimeSeconds } from './modem/modem.js';
+import { encodePage, planTransmission } from './core/page.js';
+import { estimateAirtimeSeconds, modulate } from './modem/modem.js';
+import { audio, wav } from './audio/audio.js';
+import { send } from './app/send.js';
 
 export const bot = createFaxBot(document.getElementById('bot'), { art: import.meta.env.BASE_URL + 'art/' });
 export const say = (t) => { document.getElementById('live').textContent = t; };   // screen-reader announcement
@@ -66,6 +68,50 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Update estimate when mode changes
   modeSel.addEventListener('change', updateEstimate);
+  
+  // Send, Stop, and WAV download functionality
+  const sendBtn = document.getElementById('send');
+  const stopBtn = document.getElementById('stop');
+  const wavBtn = document.getElementById('wav');
+  const passesSel = document.getElementById('passes');
+  let tx = null;
+  
+  sendBtn.addEventListener('click', () => {
+    const onDone = () => {
+      sendBtn.hidden = false;
+      stopBtn.hidden = true;
+      tx = null;
+    };
+    
+    tx = send({
+      bitmap: pad.toBitmap(),
+      mode: modeSel.value,
+      passes: +passesSel.value,
+      bot,
+      say,
+      onDone
+    });
+    
+    sendBtn.hidden = true;
+    stopBtn.hidden = false;
+  });
+  
+  stopBtn.addEventListener('click', () => {
+    if (tx) tx.stop();
+  });
+  
+  wavBtn.addEventListener('click', () => {
+    const frames = encodePage(pad.toBitmap());
+    const plan = planTransmission(frames, 2);
+    const { samples } = modulate(plan, { sampleRate: 48000, mode: modeSel.value, handshake: true });
+    const blob = wav(samples, 48000);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'phantom-fax.wav';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000); // revoking at once can cancel the download in Safari/Firefox
+  });
   
   // Stamp default text on load
   pad.stamp(textInput.value);

@@ -176,7 +176,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: draw with a finger on a phone; the estimate changes as you draw.
   - _Requirements: 1.1–1.3_
 
-- [ ] 7. Send: the screech, driving the bot (`src/app/send.js`)
+- [x] 7. Send: the screech, driving the bot (`src/app/send.js`)
   ```js
   import { modulate } from '../modem/modem.js';
   import { encodePage, planTransmission } from '../core/page.js';
