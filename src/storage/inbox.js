@@ -1,4 +1,4 @@
-// IndexedDB storage for received pages (no library)
+﻿// IndexedDB storage for received pages (no library)
 
 const DB_NAME = 'phantom-fax';
 const DB_VERSION = 1;
@@ -34,6 +34,9 @@ export async function addPage(page) {
       pixels: page.pixels,
       height: page.height,
       pageId: page.pageId,
+      partial: !!page.partial,
+      linesReceived: page.linesReceived,
+      linesTotal: page.linesTotal,
       receivedAt: Date.now()
     };
     const request = store.add(pageWithMeta);

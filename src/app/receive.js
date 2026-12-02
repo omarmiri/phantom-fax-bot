@@ -1,7 +1,7 @@
-import { Demodulator } from '../modem/modem.js';
+﻿import { Demodulator } from '../modem/modem.js';
 import { parseFrame, PageAssembler, WIDTH } from '../core/page.js';
 
-// Returns { push(chunk) }. Calls onPage({ pixels, height, pageId }) once per complete page.
+// Returns { push(chunk), level, partial() }. Calls onPage({ pixels, height, pageId }) once per complete page.
 export function makeReceiver(sampleRate, { bot, say, onPage }) {
   const demod = new Demodulator(sampleRate), asm = new PageAssembler(), ctx = bot.paper.ctx;
   let saved = null;
@@ -35,6 +35,12 @@ export function makeReceiver(sampleRate, { bot, say, onPage }) {
           setTimeout(() => bot.state === 'complete' && bot.setState('listening'), 3000);
         }
       }
+    },
+    partial() {
+      if (asm.pageId === null || asm.complete) return null;
+      const got = asm.lineStatus.reduce((a, b) => a + b, 0);
+      if (!got) return null;
+      return { pixels: asm.pixels.slice(), height: asm.height, pageId: asm.pageId, partial: true, linesReceived: got, linesTotal: asm.height };
     },
   };
 }

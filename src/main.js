@@ -1,4 +1,4 @@
-import './style.css';
+﻿import './style.css';
 import './bot/faxbot.css';
 import { createFaxBot, readLevels } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';
@@ -216,8 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Listen button (toggles the mic)
   const listenBtn = document.getElementById('listen');
+  const btnSavePartial = document.getElementById('btnSavePartial');
   let mic = null, raf = 0;
   let currentPage = null; // Track the page currently being received
+  let liveRx = null; // Keep receiver to allow partial page save after stopping
   
   // Save page to inbox, open viewer, and re-render
   const saveToInbox = async (page) => {
@@ -269,7 +271,16 @@ document.addEventListener('DOMContentLoaded', () => {
       // Create card content
       const info = document.createElement('div');
       info.className = 'inbox-info';
+      
+      // Show partial status if applicable
+      let partialLabel = '';
+      if (page.partial && page.linesReceived !== undefined && page.linesTotal !== undefined) {
+        const percent = Math.round(100 * page.linesReceived / page.linesTotal);
+        partialLabel = `<p class="inbox-partial" style="color: #ff5a36;">PARTIAL · ${percent}%</p>`;
+      }
+      
       info.innerHTML = `
+        ${partialLabel}
         <p class="inbox-time">Received: ${time}</p>
         <div class="inbox-actions">
           <button class="btn btn-secondary btn-download" data-id="${page.id}">Download PNG</button>
@@ -326,6 +337,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 100);
   
+  // Update partial save button every 500ms
+  const partialUpdateInterval = setInterval(() => {
+    if (liveRx) {
+      const p = liveRx.partial();
+      if (p) {
+        const percent = Math.round(100 * p.linesReceived / p.linesTotal);
+        btnSavePartial.textContent = `SAVE PARTIAL PAGE (${percent}%)`;
+        btnSavePartial.hidden = false;
+      } else {
+        btnSavePartial.hidden = true;
+      }
+    } else {
+      btnSavePartial.hidden = true;
+    }
+  }, 500);
+  
+  // Save partial page button click
+  btnSavePartial.addEventListener('click', async () => {
+    if (liveRx) {
+      const p = liveRx.partial();
+      if (p) {
+        await saveToInbox(p);
+        btnSavePartial.hidden = true;
+      }
+    }
+  });
+  
   listenBtn.onclick = async () => {
     if (mic) {
       mic.stop();
@@ -336,9 +374,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     try {
-      let rx;
-      mic = await openMic((chunk) => rx.push(chunk));
-      rx = makeReceiver(mic.sampleRate, { bot, say, onPage: saveToInbox });
+      mic = await openMic((chunk) => liveRx.push(chunk));
+      liveRx = makeReceiver(mic.sampleRate, { bot, say, onPage: saveToInbox });
       bot.setState('listening');
       say('Listening');
       listenBtn.textContent = 'STOP LISTENING';
@@ -350,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
       loop();
     } catch (e) {
       mic = null;
+      liveRx = null;
       bot.setState('error', 'NO MIC');
       say(`Microphone unavailable: ${e.message}`);
     }
@@ -363,10 +401,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const fs = 48000, plan = planTransmission(encodePage(pad.toBitmap()), 2);
     const { samples } = modulate(plan, { sampleRate: fs, mode: modeSel.value, handshake: true });
     const room = simulateChannel(samples, fs, { snrDb: +snr.value, gain: 0.3, echoDelayMs: 6, echoGain: 0.3, clockPpm: 120, leadingSilenceMs: 300 }, Date.now() | 0);
-    const rx = makeReceiver(fs, { bot, say, onPage: saveToInbox });
+    liveRx = makeReceiver(fs, { bot, say, onPage: saveToInbox });
     bot.setState('listening');
     let i = 0; const step = 2400 * 8;                // 8x real time
-    const tick = () => { rx.push(room.subarray(i, i + step)); bot.setLevel(0.5); i += step; if (i < room.length) setTimeout(tick, 50); else rx.push(new Float32Array(fs)); };
+    const tick = () => { liveRx.push(room.subarray(i, i + step)); bot.setLevel(0.5); i += step; if (i < room.length) setTimeout(tick, 50); else liveRx.push(new Float32Array(fs)); };
     tick();
   });
   
@@ -379,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const buf = await audio().decodeAudioData(await file.arrayBuffer());
       const samples = buf.getChannelData(0);
-      const rx = makeReceiver(buf.sampleRate, { bot, say, onPage: saveToInbox });
+      liveRx = makeReceiver(buf.sampleRate, { bot, say, onPage: saveToInbox });
       
       bot.setState('listening');
       say('Decoding file');
@@ -392,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Process 20 chunks at a time
         for (let batch = 0; batch < 20 && i < samples.length; batch++) {
           const end = Math.min(i + chunkSize, samples.length);
-          rx.push(samples.subarray(i, end));
+          liveRx.push(samples.subarray(i, end));
           i = end;
         }
         
@@ -400,7 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
           setTimeout(processBatch, 0);
         } else {
           // Push 1 second of silence to flush
-          rx.push(new Float32Array(buf.sampleRate));
+          liveRx.push(new Float32Array(buf.sampleRate));
         }
       };
       
