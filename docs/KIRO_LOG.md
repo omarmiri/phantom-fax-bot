@@ -34,3 +34,5 @@ PBT, MCP), and anything notable, such as a bug a property test caught. This is r
 
 | 2026-12-02 | Task 10d: Wide-screen layout (bot on left, tabs on right for screen-share demos) | Spec task execution (Haiku) | CSS grid layout: 900px+ breakpoint with sticky bot on left col, controls/tabs on right col (360–480px each). Mobile under 900px unchanged. Build 12.82 kB JS gzipped. |
 
+| 2026-12-02 | Icon for PWA manifest (public/icon-512.png): resized bot-idle.webp to 512×512 PNG with Pillow | Manual task (Haiku) | Icon prepared for task 11 (Offline PWA). 192 KB PNG. |
+
