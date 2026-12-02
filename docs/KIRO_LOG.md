@@ -32,3 +32,5 @@ PBT, MCP), and anything notable, such as a bug a property test caught. This is r
 
 | 2026-12-02 | Task 10c: Save partly received pages to inbox (partial button, PARTIAL · NN% label in card) | Spec task execution (Haiku) | Added partial() method to receiver; 500 ms polling updates button with percentage; storing partial flag and line counts in IndexedDB; inbox card shows PARTIAL status in ember orange. All 8 tests pass. |
 
+| 2026-12-02 | Task 10d: Wide-screen layout (bot on left, tabs on right for screen-share demos) | Spec task execution (Haiku) | CSS grid layout: 900px+ breakpoint with sticky bot on left col, controls/tabs on right col (360–480px each). Mobile under 900px unchanged. Build 12.82 kB JS gzipped. |
+

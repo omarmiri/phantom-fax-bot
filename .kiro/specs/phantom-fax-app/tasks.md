@@ -330,7 +330,8 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - _Requirements: 4.1â€“4.4_
 
 - [x] 10. Inbox
-  - [x] 10c. Save a partly received page to the inbox (manual button, PARTIAL label) (`src/storage/inbox.js` + rendering in `main.js`): **you write this**
+  - [x] 10c. Save a partly received page to the inbox (manual button, PARTIAL label)
+  - [x] 10d. Wide-screen layout: bot left, controls right (`src/storage/inbox.js` + rendering in `main.js`): **you write this**
   - IndexedDB, no library. Database `phantom-fax`, version 1, object store `pages` (`keyPath: 'id'`, `autoIncrement`).
   - Export `addPage(page)` (stores `{ pixels, height, pageId, receivedAt: Date.now() }`), `listPages()`, `deletePage(id)`; all return promises.
   - `saveToInbox(page)` in `main.js` = `addPage(page)`, then re-render `#inbox`.
@@ -391,4 +392,5 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
 
 - [ ]* 15. Stretch: T.4 Modified Huffman instead of nibble RLE (see the fax-codec spec). Only if everything above is done.
 - [ ]* 16. Stretch: Whisper mode (17â€“20.5 kHz). Parked: works at 5/7 frames, some frames fail systematically.
+
 
