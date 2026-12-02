@@ -12,6 +12,18 @@
         "chatSessionId": "sess_4e732bf7-56fa-4ec1-b85d-c01975ae665e",
         "timestamp": 1796241696159
       }
+    ],
+    "2c. Property-based tests (`npm i -D fast-check --silent`, `tests/props.test.mjs`): **you write these**": [
+      {
+        "executionId": "30809c02-9e0a-41e8-8014-d26ae1fbeaec",
+        "chatSessionId": "sess_09f67948-fbab-43ca-8943-1588ff170145",
+        "timestamp": 1796242673260
+      },
+      {
+        "executionId": "30809c02-9e0a-41e8-8014-d26ae1fbeaec",
+        "chatSessionId": "sess_09f67948-fbab-43ca-8943-1588ff170145",
+        "timestamp": 1796242867150
+      }
     ]
   }
 }

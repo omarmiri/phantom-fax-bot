@@ -45,7 +45,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: `npm test 2>&1 | tail -5` passes (29 checks).
   - _Requirements: acoustic-modem 1–4, fax-codec 3–4_
 
-- [ ] 2b. Agent hooks (create them in Kiro's **Agent Hooks** panel, so they are saved under `.kiro/hooks/`)
+- [x] 2b. Agent hooks (create them in Kiro's **Agent Hooks** panel, so they are saved under `.kiro/hooks/`)
   - **Test guard.** Trigger: a file saved matching `src/**/*.js` or `tests/**/*.mjs`. Action: run `npm test 2>&1 | tail -15`
     and, only if it fails, explain the first failure in two sentences. Do not edit files.
   - **Build journal.** Trigger: manual. Action: read the latest changes and append one row to `docs/KIRO_LOG.md`
@@ -54,7 +54,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     after each task.
   - Check: both hooks appear in the panel and as files in `.kiro/hooks/`.
 
-- [ ] 2c. Property-based tests (`npm i -D fast-check --silent`, `tests/props.test.mjs`): **you write these**
+- [x] 2c. Property-based tests (`npm i -D fast-check --silent`, `tests/props.test.mjs`): **you write these**
   - One `node:test` test per property, using fast-check (`fc.assert(fc.property(...), { seed: 42 })`). Keep sizes small so
     the suite stays fast. Import from `../src/core/page.js` and `../src/modem/modem.js`.
   - **P1. Page round trip, any order.** For any bitmap 384 wide and 1–40 lines high with random 0/1 pixels:
