@@ -329,7 +329,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: at SNR 12 the page completes; at SNR 0 some lines stay as ember streaks.
   - _Requirements: 4.1–4.4_
 
-- [ ] 10. Inbox (`src/storage/inbox.js` + rendering in `main.js`): **you write this**
+- [x] 10. Inbox (`src/storage/inbox.js` + rendering in `main.js`): **you write this**
   - IndexedDB, no library. Database `phantom-fax`, version 1, object store `pages` (`keyPath: 'id'`, `autoIncrement`).
   - Export `addPage(page)` (stores `{ pixels, height, pageId, receivedAt: Date.now() }`), `listPages()`, `deletePage(id)`; all return promises.
   - `saveToInbox(page)` in `main.js` = `addPage(page)`, then re-render `#inbox`.

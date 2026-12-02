@@ -2,11 +2,12 @@ import './style.css';
 import './bot/faxbot.css';
 import { createFaxBot, readLevels } from './bot/faxbot.js';
 import { setupPad } from './app/pad.js';
-import { encodePage, planTransmission } from './core/page.js';
+import { encodePage, planTransmission, WIDTH } from './core/page.js';
 import { estimateAirtimeSeconds, modulate, simulateChannel } from './modem/modem.js';
 import { audio, wav, openMic } from './audio/audio.js';
 import { send } from './app/send.js';
 import { makeReceiver } from './app/receive.js';
+import { addPage, listPages, deletePage } from './storage/inbox.js';
 
 export const bot = createFaxBot(document.getElementById('bot'), { art: import.meta.env.BASE_URL + 'art/' });
 export const say = (t) => { document.getElementById('live').textContent = t; };   // screen-reader announcement
@@ -121,10 +122,95 @@ document.addEventListener('DOMContentLoaded', () => {
   const listenBtn = document.getElementById('listen');
   let mic = null, raf = 0;
   
-  // Stub saveToInbox for now (will be implemented in task 10)
-  const saveToInbox = (page) => {
-    console.log('Page received:', page);
+  // Save page to inbox and re-render
+  const saveToInbox = async (page) => {
+    await addPage(page);
+    renderInbox();
   };
+  
+  // Render inbox list
+  const renderInbox = async () => {
+    const inboxEl = document.getElementById('inbox');
+    const pages = await listPages();
+    
+    if (pages.length === 0) {
+      inboxEl.innerHTML = '<p class="empty-state">No ghosts yet. Go to RECEIVE and press LISTEN.</p>';
+      return;
+    }
+    
+    // Sort newest first
+    pages.sort((a, b) => b.receivedAt - a.receivedAt);
+    
+    inboxEl.innerHTML = '';
+    
+    pages.forEach(page => {
+      const card = document.createElement('div');
+      card.className = 'inbox-card';
+      
+      // Create canvas to render the page
+      const canvas = document.createElement('canvas');
+      canvas.width = WIDTH;
+      canvas.height = page.height * 2; // Each encoded line drawn twice (standard resolution)
+      canvas.className = 'inbox-canvas';
+      
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(WIDTH, page.height * 2);
+      
+      // Draw each encoded line twice with ink and paper colors
+      for (let y = 0; y < page.height * 2; y++) {
+        for (let x = 0; x < WIDTH; x++) {
+          const on = page.pixels[Math.floor(y / 2) * WIDTH + x];
+          const o = 4 * (y * WIDTH + x);
+          // Ink color: #1a1a1a, Paper color: #f4f1e8
+          img.data[o] = on ? 26 : 244;
+          img.data[o + 1] = on ? 26 : 241;
+          img.data[o + 2] = on ? 26 : 232;
+          img.data[o + 3] = 255;
+        }
+      }
+      
+      ctx.putImageData(img, 0, 0);
+      
+      // Format time
+      const time = new Date(page.receivedAt).toLocaleString();
+      
+      // Create card content
+      const info = document.createElement('div');
+      info.className = 'inbox-info';
+      info.innerHTML = `
+        <p class="inbox-time">Received: ${time}</p>
+        <div class="inbox-actions">
+          <button class="btn btn-secondary btn-download" data-id="${page.id}">Download PNG</button>
+          <button class="btn btn-secondary btn-delete" data-id="${page.id}">Delete</button>
+        </div>
+      `;
+      
+      card.appendChild(canvas);
+      card.appendChild(info);
+      inboxEl.appendChild(card);
+      
+      // Wire up download button
+      card.querySelector('.btn-download').addEventListener('click', () => {
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `phantom-fax-${page.id}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        });
+      });
+      
+      // Wire up delete button
+      card.querySelector('.btn-delete').addEventListener('click', async () => {
+        await deletePage(page.id);
+        renderInbox();
+      });
+    });
+  };
+  
+  // Render inbox on load
+  renderInbox();
   
   listenBtn.onclick = async () => {
     if (mic) {

@@ -346,33 +346,39 @@ input[type="range"]:focus {
   gap: var(--spacing-sm);
 }
 
-.inbox-card-preview {
+.inbox-canvas {
   width: 100%;
+  height: auto;
   background: var(--paper);
   border: 1px solid var(--phosphor-dim);
   border-radius: var(--radius);
   image-rendering: pixelated;
+  display: block;
 }
 
-.inbox-card-info {
+.inbox-info {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.inbox-time {
   font-size: 0.75rem;
   color: var(--phosphor-dim);
 }
 
-.inbox-card-actions {
+.inbox-actions {
   display: flex;
   gap: var(--spacing-xs);
   flex-wrap: wrap;
 }
 
-.inbox-card-actions button {
+.inbox-actions button {
   flex: 1;
   min-width: 100px;
   font-size: 0.75rem;
   padding: var(--spacing-xs) var(--spacing-sm);
+  min-height: var(--min-tap);
 }
 
 /* Reduced motion */
