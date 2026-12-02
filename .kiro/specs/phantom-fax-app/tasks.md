@@ -100,7 +100,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: `npm run dev`; in a phone-width window everything fits without horizontal scroll and the tabs switch.
   - _Requirements: 7.1–7.5_
 
-- [ ] 4. Mount the bot (`src/main.js`)
+- [x] 4. Mount the bot (`src/main.js`)
   ```js
   import './style.css';
   import './bot/faxbot.css';
@@ -111,7 +111,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
   - Check: `npm run dev`, the bot floats and blinks on the page.
   - _Requirements: 9.1_
 
-- [ ] 5. Audio helpers (`src/audio/audio.js`)
+- [x] 5. Audio helpers (`src/audio/audio.js`)
   ```js
   let ctx = null;
   export function audio() {                       // call only inside a click handler (iOS needs a user gesture)

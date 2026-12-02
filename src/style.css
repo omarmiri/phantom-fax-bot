@@ -1,4 +1,4 @@
-﻿/* Phantom Fax - Design System */
+/* Phantom Fax - Design System */
 
 :root {
   --void: #0d0f0c;
@@ -75,8 +75,7 @@ body {
 #bot {
   flex: 0 0 auto;
   padding: var(--spacing-md) var(--spacing-sm);
-  display: flex;
-  justify-content: center;
+  /* no display:flex here: createFaxBot makes #bot the bot root, and flex collapses its stage to 0 width */
 }
 
 /* Screen reader only */
@@ -125,7 +124,7 @@ body {
 
 .tab-btn:focus {
   outline: var(--focus-width) solid var(--phosphor);
-  outline-offset: -var(--focus-width);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 .tab-btn.active {

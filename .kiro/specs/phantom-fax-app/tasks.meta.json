@@ -36,6 +36,25 @@
         "chatSessionId": "sess_9d1a55e7-665b-436f-bd7b-96ea4d7b8db8",
         "timestamp": 1796243338927
       }
+    ],
+    "4. Mount the bot (`src/main.js`)": [
+      {
+        "executionId": "71300c24-7518-478e-8042-cc53f3795294",
+        "chatSessionId": "sess_9d1a55e7-665b-436f-bd7b-96ea4d7b8db8",
+        "timestamp": 1796243492968
+      }
+    ],
+    "5. Audio helpers (`src/audio/audio.js`)": [
+      {
+        "executionId": "310f0d6a-78e4-4b55-a4b5-760454c8c226",
+        "chatSessionId": "sess_abee55d7-3499-440c-a539-0498fd0da5c2",
+        "timestamp": 1796243561770
+      },
+      {
+        "executionId": "310f0d6a-78e4-4b55-a4b5-760454c8c226",
+        "chatSessionId": "sess_abee55d7-3499-440c-a539-0498fd0da5c2",
+        "timestamp": 1796243639152
+      }
     ]
   }
 }
