@@ -1,11 +1,98 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phantom Fax</title>
+  <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
+  <main class="app">
+    <header class="header">
+      <h1 class="title">☠ PHANTOM FAX</h1>
+    </header>
+
+    <!-- Bot container -->
+    <div id="bot"></div>
+
+    <!-- Screen reader announcements -->
+    <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Tab buttons -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="send">SEND</button>
+      <button class="tab-btn" data-tab="receive">RECEIVE</button>
+      <button class="tab-btn" data-tab="inbox">INBOX</button>
+    </nav>
+
+    <!-- SEND Tab -->
+    <section id="tab-send" class="tab-panel active">
+      <div class="pad-container">
+        <canvas id="pad" width="384" height="192"></canvas>
+      </div>
+
+      <div class="form-group">
+        <label for="text">Message:</label>
+        <input type="text" id="text" value="THE LINE IS DEAD. LONG LIVE THE LINE.">
+      </div>
+
+      <div class="button-group">
+        <button id="stamp" class="btn btn-secondary">Stamp</button>
+        <button id="clear" class="btn btn-secondary">Clear</button>
+      </div>
+
+      <div class="form-group">
+        <label for="mode">Mode:</label>
+        <select id="mode">
+          <option value="dual" selected>Dual · 160 bps</option>
+          <option value="robust">Robust · 80 bps</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="passes">Passes:</label>
+        <select id="passes">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="0">Repeat</option>
+        </select>
+      </div>
+
+      <div class="estimate" id="estimate">...</div>
+
+      <div class="button-group">
+        <button id="send" class="btn btn-primary">SEND</button>
+        <button id="stop" class="btn btn-secondary" hidden>STOP</button>
+        <button id="wav" class="btn btn-secondary">Download WAV</button>
+      </div>
+    </section>
+
+    <!-- RECEIVE Tab -->
+    <section id="tab-receive" class="tab-panel">
+      <div class="button-group">
+        <button id="listen" class="btn btn-primary">LISTEN</button>
+        <button id="linetest" class="btn btn-secondary">LINE TEST</button>
+      </div>
+
+      <div class="form-group">
+        <label for="file">Decode from file:</label>
+        <input type="file" id="file" accept="audio/*">
+      </div>
+
+      <div class="form-group">
+        <label for="snr">Noise (SNR dB):</label>
+        <input type="range" id="snr" min="0" max="30" value="12">
+        <span id="snr-value">12 dB</span>
+      </div>
+    </section>
+
+    <!-- INBOX Tab -->
+    <section id="tab-inbox" class="tab-panel">
+      <div id="inbox" class="inbox-list">
+        <p class="empty-state">No ghosts yet. Go to RECEIVE and press LISTEN.</p>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

@@ -72,7 +72,7 @@ Stack: **Vite + plain JavaScript (ES modules) + no UI framework.** Tests: `node 
     the code is wrong. **Do not change `src/modem` or `src/core` to make a test pass** without logging why in `docs/KIRO_LOG.md`.
   - _Requirements: fax-codec 3–4, acoustic-modem 1–2_
 
-- [ ] 3. Page layout (`index.html` + `src/style.css`): **you write this**
+- [x] 3. Page layout (`index.html` + `src/style.css`): **you write this**
   - One screen, mobile first, max-width 480px, centred. Use the tokens in `design-language.md`: background `#0d0f0c`,
     phosphor `#7cff6b`, ember `#ff5a36`, paper `#f4f1e8`, a monospace face. Dark, haunted, readable.
   - Layout top to bottom: title `☠ PHANTOM FAX`, the bot (`#bot`), a visually hidden `aria-live="polite"` region (`#live`),
