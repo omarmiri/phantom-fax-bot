@@ -34,6 +34,4 @@ PBT, MCP), and anything notable, such as a bug a property test caught. This is r
 | 2026-12-02 | Icon for PWA manifest (public/icon-512.png): resized bot-idle.webp to 512×512 PNG with Pillow | Manual task (Haiku) | Icon prepared for task 11 (Offline PWA). 192 KB PNG. |
 | 2026-12-02 | Fixed broken Sass syntax in .btn-primary:hover (lighten() → filter: brightness) | Bug fix (Haiku) | Invalid Sass function made button text disappear on hover/tap on plain CSS. Replaced with @media (hover: hover) and CSS filter. Build succeeds. |
 | 2026-12-02 | Task 13: Judge-ready README (pitch, live URL, 60s demo, two-device test, modem specs, build breakdown, review catches) | Spec task (Haiku) | Tight markdown, no fluff. Frozen modules disclosed. Kiro features enumerated. PBT strategy explained. Review catches documented (5 items). Develop/test/build commands. MIT license. |
-
 | 2026-12-02 | Task 11: Offline PWA (vite-plugin-pwa, service worker, manifest) | Spec task execution (Sonnet) | PWA v0.21.2 configured: generateSW mode, 12 precache entries (435.74 KB) including capture-worklet.js and 4 art/*.webp files. manifest.webmanifest generated with icon-512.png. All 8 tests pass. Installable offline app. |
-
